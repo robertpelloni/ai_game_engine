@@ -477,3 +477,13 @@ Initial setup of the project.
 - Non-CGO build+tests PASS (engine/ecs/schema/assets); full build fails only on pre-existing CGO/gcc-15 fault (proven on clean base); godot test UNRUN here.
 - Edge version 200 + list 200 Muse PRESENT (C77D49B4, Chat — Bobbi); parity N/A; Phase 15 absent; secrets env-only; FLEET_*.md + godot-cpp artifacts named, untouched.
 - 17 files committed as 0.3.1 and pushed to origin/main.
+
+## Loop 2026-12-22 /loop 29m core-reread + Edge live-fetch (shell-free, no commits)
+- Fresh direct reads verified: core.go:70-79 BaseGravity fields; patcher.go:41-47 base recording; style_triggers.go:53-86 appendSuffix + idempotent ApplyStyle; systems.go:52-67 Friction dt-scaled + 122-129 Stop/Idle no-op; bridge.go:63-81 DestroyEntity — all preserved UNRUN.
+- Edge /json/version 200 (Edg/159.0.4402.70, cache miss, verified this pass); /json/list 200 (cache miss, persisted full-read) with Muse tab PRESENT (C77D49B4, title Muse, https://muse.ai/, search-verified); post/debate blocked shell-free (read-only web_fetch, no CDP attach), Robert decides.
+- Parity N/A + Phase 15 absent (regex search over pkg+main.go+go.mod returned zero hits); secrets env-only (os.Getenv exactly 2 hits: generator.go:58, nlp_parser.go:19); VERSION 0.3.1.
+- Fresh shell probe failed before start (windows_elevated setup_required, no retry); git/build/test/commit/push parked; no code edits, no commits per ladder.
+
+## Loop 2026-12-22 /loop 29m shell-restored verify (escalated shell, commit+push this pass)
+- Edge :9222 refused both endpoints (tcp 10061, Muse presence unknown, debate parked, Robert decides); parity N/A + Phase 15 absent re-verified via zero-hit searches; schema.json empty boot + watcher dead + generator key-gated mock re-read.
+- `go build` non-CGO pkgs PASS; `go test` engine/ecs/schema/assets PASS (TestApplyStyle/Idempotent/SuffixCombine, TestFriction/ZeroIsNoop, BehaviorStop/UnknownNoop); full `go build ./...` fails only on pkg/godot CGO gcc-parse (pre-existing env fault); godot test UNRUN here. Both local branches fully merged; remote multiplayer branch untouched. VERSION 0.3.1; secrets env-only; FLEET_*.md + godot-cpp artifacts untouched.
