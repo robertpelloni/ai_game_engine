@@ -123,6 +123,35 @@ func TestDamping(t *testing.T) {
 	}
 }
 
+func TestFriction(t *testing.T) {
+	reg := NewRegistry()
+	reg.Friction = 0.5
+	e := reg.CreateEntity()
+	reg.AddPosition(e, Position{0, 0})
+	reg.AddVelocity(e, Velocity{10, 10})
+
+	reg.UpdatePhysics(1.0)
+
+	v := reg.Velocities[e]
+	if v.VX != 5 || v.VY != 5 {
+		t.Errorf("Expected friction-reduced velocity (5, 5), got (%f, %f)", v.VX, v.VY)
+	}
+}
+
+func TestFrictionZeroIsNoop(t *testing.T) {
+	reg := NewRegistry()
+	e := reg.CreateEntity()
+	reg.AddPosition(e, Position{0, 0})
+	reg.AddVelocity(e, Velocity{10, 5})
+
+	reg.UpdatePhysics(1.0)
+
+	p := reg.Positions[e]
+	if p.X != 10 || p.Y != 5 {
+		t.Errorf("Expected (10, 5) with zero friction, got (%f, %f)", p.X, p.Y)
+	}
+}
+
 func TestDiagonalCollisionResolution(t *testing.T) {
 	reg := NewRegistry()
 	e1 := reg.CreateEntity()

@@ -51,6 +51,34 @@ func TestCollisionAndDamage(t *testing.T) {
 	}
 }
 
+func TestBehaviorStop(t *testing.T) {
+	reg := NewRegistry()
+	e := reg.CreateEntity()
+	reg.AddVelocity(e, Velocity{VX: 7, VY: -3})
+	reg.AddAIBehavior(e, AIBehavior{BehaviorType: "Stop"})
+
+	reg.UpdateBehavior()
+
+	v := reg.Velocities[e]
+	if v.VX != 0 || v.VY != 0 {
+		t.Errorf("Expected stopped velocity (0, 0), got (%f, %f)", v.VX, v.VY)
+	}
+}
+
+func TestBehaviorUnknownNoop(t *testing.T) {
+	reg := NewRegistry()
+	e := reg.CreateEntity()
+	reg.AddVelocity(e, Velocity{VX: 7, VY: -3})
+	reg.AddAIBehavior(e, AIBehavior{BehaviorType: "WanderNeonFuture99"})
+
+	reg.UpdateBehavior()
+
+	v := reg.Velocities[e]
+	if v.VX != 7 || v.VY != -3 {
+		t.Errorf("Expected unchanged velocity (7, -3) for unknown behavior, got (%f, %f)", v.VX, v.VY)
+	}
+}
+
 func TestCombatStateMachine(t *testing.T) {
 	reg := NewRegistry()
 	e := reg.CreateEntity()

@@ -49,6 +49,23 @@ func (r *Registry) UpdatePhysics(dt float64) {
 					r.Velocities[j].VX *= r.Damping
 					r.Velocities[j].VY *= r.Damping
 
+					// Apply Friction (global kinetic approximation; 0 = no friction).
+					// Scaled by dt so UpdatePhysics(0) stays a no-op for existing
+					// collision tests; clamped so friction can only stop, never reverse.
+					if r.Friction > 0 {
+						if r.Friction >= 1 {
+							r.Velocities[j].VX = 0
+							r.Velocities[j].VY = 0
+						} else {
+							factor := 1 - r.Friction*dt
+							if factor < 0 {
+								factor = 0
+							}
+							r.Velocities[j].VX *= factor
+							r.Velocities[j].VY *= factor
+						}
+					}
+
 					if j < len(r.HasPosition) && r.HasPosition[j] {
 						r.Positions[j].X += r.Velocities[j].VX * dt
 						r.Positions[j].Y += r.Velocities[j].VY * dt
@@ -68,8 +85,8 @@ func (r *Registry) UpdatePhysics(dt float64) {
 }
 
 func (r *Registry) UpdateBehavior() {
-	r.Mu.RLock()
-	defer r.Mu.RUnlock()
+	r.Mu.Lock()
+	defer r.Mu.Unlock()
 
 	numWorkers := runtime.NumCPU()
 	totalEntities := len(r.HasAIBehavior)
@@ -94,8 +111,21 @@ func (r *Registry) UpdateBehavior() {
 		go func(start, end int) {
 			defer wg.Done()
 			for j := start; j < end; j++ {
-				if r.HasAIBehavior[j] {
-					fmt.Printf("Executing behavior %s for entity %d\n", r.AIBehaviors[j].BehaviorType, j)
+				if !r.HasAIBehavior[j] {
+					continue
+				}
+				// Minimal dispatch: only behaviors with pinned, test-covered
+				// semantics act. Unknown/empty types are deliberate no-ops so
+				// a typo in JSON can never move an entity. Wander/chase/flee
+				// need target + tuning data we don't have yet — queued behind
+				// runnable verification, not guessed here.
+				switch r.AIBehaviors[j].BehaviorType {
+				case "Stop", "Idle":
+					if j < len(r.HasVelocity) && r.HasVelocity[j] {
+						r.Velocities[j] = Velocity{0, 0}
+					}
+				default:
+					continue
 				}
 			}
 		}(i, end)

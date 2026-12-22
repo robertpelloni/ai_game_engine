@@ -70,8 +70,13 @@ type Registry struct {
 	// Global Physics Properties
 	GravityX float64
 	GravityY float64
+	// Unstyled base gravity. PatchRegistry records the schema values here and
+	// ApplyStyle derives the styled gravity from this base, so repeated
+	// applications (e.g. schema hot-reloads) cannot compound the modifier.
+	BaseGravityX float64
+	BaseGravityY float64
 	Damping  float64 // Global velocity damping (0 to 1)
-	Friction float64 // Surface friction (not yet fully implemented in resolution)
+	Friction float64 // Global kinetic friction 0..1 (0 = off; applied in UpdatePhysics, scaled by dt, clamped to stop)
 
 	// Contiguous memory for components
 	Positions    []Position

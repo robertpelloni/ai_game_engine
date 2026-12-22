@@ -9,6 +9,11 @@ void godot_update_node_transform(char* id, double x, double y) {
     // In a real GDExtension, this would pass the memory to Godot's StringName and Vector3 classes.
     // printf("CGO: Syncing Godot Node %s to Position(%f, %f)\n", id, x, y);
 }
+
+// Mock C function representing Godot node removal
+void godot_remove_node(char* id) {
+    // In a real GDExtension, this would queue the node for deletion.
+}
 */
 import "C"
 import (
@@ -53,6 +58,26 @@ func (b *GDExtensionBridge) SyncEntity(entityID string, ecsID int, x, y float64)
 
 	// Call the mock C layer
 	C.godot_update_node_transform(cEntityID, C.double(x), C.double(y))
+}
+
+// DestroyEntity removes one node without wiping the whole registry.
+// Returns false when the bridge is inactive or the id is unknown.
+func (b *GDExtensionBridge) DestroyEntity(entityID string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if !b.isActive {
+		return false
+	}
+	if _, ok := b.nodeRegistry[entityID]; !ok {
+		return false
+	}
+
+	cEntityID := C.CString(entityID)
+	defer C.free(unsafe.Pointer(cEntityID))
+
+	C.godot_remove_node(cEntityID)
+	delete(b.nodeRegistry, entityID)
+	return true
 }
 
 // Shutdown safely closes the bridge.

@@ -38,10 +38,12 @@ func getUint32(data map[string]interface{}, key string) uint32 {
 func PatchRegistry(registry *ecs.Registry, s *schema.GameSchema) {
 	styleConfig := GetStyleConfig(s.StyleKeywords)
 
-	// Sync World Physics
+	// Sync World Physics and record the unstyled base ApplyStyle derives from.
 	if len(s.World.Gravity) >= 2 {
 		registry.GravityX = s.World.Gravity[0]
 		registry.GravityY = s.World.Gravity[1]
+		registry.BaseGravityX = s.World.Gravity[0]
+		registry.BaseGravityY = s.World.Gravity[1]
 	}
 	// Note: We could add damping/friction to schema.WorldConfig if needed.
 
